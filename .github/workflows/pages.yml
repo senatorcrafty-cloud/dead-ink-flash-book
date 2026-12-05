@@ -1,0 +1,25 @@
+name: Publish flash book
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Download the verified website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download flash-book-1 --repo "$GITHUB_REPOSITORY" --pattern dead-ink-flash-book-website.zip
+          echo 'b43222723fd09017f53105806f84f2af5d8f484002d964ed6b0dc290ab4f80f0  dead-ink-flash-book-website.zip' | sha256sum --check
+          unzip -q dead-ink-flash-book-website.zip -d site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
